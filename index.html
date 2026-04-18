@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aniket Kumar — Frontend Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg2: #10101a;
+      --accent: #00f5a0;
+      --accent2: #00d4ff;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --card: #13131f;
+      --border: #1e1e30;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CUSTOM CURSOR */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed; pointer-events: none; z-index: 9999;
+      transition: transform 0.15s ease;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      position: fixed; pointer-events: none; z-index: 9998;
+      transition: all 0.12s ease;
+      opacity: 0.5;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.4;
+    }
+
+    /* NAVBAR */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.2rem 6%;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 1rem; color: var(--accent);
+      text-decoration: none; letter-spacing: 2px;
+    }
+    .nav-logo span { color: var(--text); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.85rem; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--accent);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 0 6%; padding-top: 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,245,160,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,160,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridMove 20s linear infinite;
+    }
+    @keyframes gridMove {
+      from { transform: translateY(0); }
+      to { transform: translateY(60px); }
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem; color: var(--accent);
+      border: 1px solid rgba(0,245,160,0.3);
+      padding: 6px 14px; border-radius: 4px;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero-tag::before { content: '▶'; font-size: 0.6rem; }
+    .hero-name {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 800; line-height: 1.0;
+      margin-bottom: 0.5rem;
+      animation: fadeUp 0.8s 0.1s ease both;
+    }
+    .hero-name .highlight {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-role {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--muted); margin-bottom: 1.5rem;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+    .hero-role .typed-cursor { color: var(--accent); animation: blink 1s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .hero-desc {
+      font-size: 1.05rem; color: var(--muted);
+      line-height: 1.8; max-width: 520px;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.8s 0.3s ease both;
+    }
+    .hero-desc strong { color: var(--text); }
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: fadeUp 0.8s 0.4s ease both;
+    }
+    .btn-glow {
+      padding: 13px 30px; border-radius: 4px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; cursor: pointer;
+      border: none; transition: all 0.3s;
+      background: var(--accent); color: var(--bg);
+      box-shadow: 0 0 20px rgba(0,245,160,0.3);
+    }
+    .btn-glow:hover {
+      box-shadow: 0 0 40px rgba(0,245,160,0.6);
+      transform: translateY(-2px);
+    }
+    .btn-ghost {
+      padding: 12px 28px; border-radius: 4px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; cursor: pointer;
+      background: transparent;
+      border: 1px solid var(--border); color: var(--text);
+      transition: all 0.3s;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* PROFILE PHOTO AREA */
+    .hero-photo {
+      position: absolute; right: 6%; top: 50%;
+      transform: translateY(-50%);
+      animation: fadeUp 0.8s 0.5s ease both;
+    }
+    .photo-frame {
+      width: 280px; height: 280px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .photo-frame::before {
+      content: '';
+      position: absolute; inset: -2px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), transparent, var(--accent));
+      border-radius: 22px;
+      animation: rotateBorder 4s linear infinite;
+      z-index: -1;
+    }
+    @keyframes rotateBorder {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .photo-initials {
+      font-size: 5rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .photo-replace-hint {
+      position: absolute; bottom: 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem; color: var(--muted);
+      text-align: center; padding: 0 1rem;
+    }
+    .status-dot {
+      position: absolute; bottom: 14px; right: -12px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 6px 12px;
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%;
+      animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SECTIONS */
+    section { padding: 6rem 6%; position: relative; }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem; color: var(--accent);
+      letter-spacing: 3px; text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; margin-bottom: 3rem;
+      position: relative; display: inline-block;
+    }
+    .section-title::after {
+      content: ''; position: absolute;
+      bottom: -8px; left: 0;
+      width: 50px; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+    }
+
+    /* ABOUT */
+    #about { background: var(--bg2); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+    .about-text p {
+      color: var(--muted); line-height: 1.9;
+      font-size: 1.05rem; margin-bottom: 1.2rem;
+    }
+    .about-text p strong { color: var(--text); }
+    .info-chips { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.5rem; }
+    .chip {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 4px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem; color: var(--text);
+    }
+    .chip span { color: var(--accent); }
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.8rem;
+      text-align: center;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .stat-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .stat-num {
+      font-size: 2.5rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+    /* EDUCATION */
+    .edu-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 2rem 2.5rem;
+      position: relative; overflow: hidden;
+      transition: border-color 0.3s;
+      max-width: 700px;
+    }
+    .edu-card::before {
+      content: ''; position: absolute;
+      left: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+    }
+    .edu-card:hover { border-color: rgba(0,245,160,0.4); }
+    .edu-degree {
+      font-size: 1.3rem; font-weight: 700; margin-bottom: 6px;
+    }
+    .edu-school { color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+    .edu-meta {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem; color: var(--muted);
+      display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.8rem;
+    }
+    .edu-meta span { display: flex; align-items: center; gap: 6px; }
+    .edu-badge {
+      position: absolute; top: 1.5rem; right: 1.5rem;
+      background: rgba(0,245,160,0.1); border: 1px solid rgba(0,245,160,0.3);
+      color: var(--accent); padding: 4px 12px; border-radius: 20px;
+      font-size: 0.75rem; font-weight: 700;
+    }
+
+    /* SKILLS */
+    #skills { background: var(--bg2); }
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    .skill-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem;
+      transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .skill-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,245,160,0.05), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .skill-card:hover { border-color: rgba(0,245,160,0.4); transform: translateY(-4px); }
+    .skill-card:hover::after { opacity: 1; }
+    .skill-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+    .skill-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .skill-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
+    .skill-bar-bg {
+      height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+    .skill-bar {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      width: 0; transition: width 1.2s ease;
+    }
+    .skill-level {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem; color: var(--accent);
+      text-align: right; margin-top: 4px;
+    }
+
+    /* PROJECTS */
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    .project-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      transition: all 0.3s;
+    }
+    .project-card:hover { border-color: rgba(0,245,160,0.4); transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    .project-thumb {
+      height: 160px; display: flex; align-items: center; justify-content: center;
+      font-size: 4rem; position: relative;
+    }
+    .project-info { padding: 1.5rem; }
+    .project-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem; padding: 3px 10px; border-radius: 3px;
+      background: rgba(0,245,160,0.08); color: var(--accent);
+      border: 1px solid rgba(0,245,160,0.2);
+    }
+    .project-name { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .project-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.2rem; }
+    .project-link {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem; color: var(--accent);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      transition: gap 0.2s;
+    }
+    .project-link:hover { gap: 10px; }
+
+    /* INTERVIEW SECTION */
+    #interview { background: var(--bg2); }
+    .interview-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+    .qa-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .qa-card:hover { border-color: rgba(0,212,255,0.4); }
+    .qa-question {
+      background: rgba(0,212,255,0.06);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.2rem;
+      font-weight: 700; font-size: 0.95rem;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .qa-q-icon {
+      font-family: 'Space Mono', monospace;
+      color: var(--accent2); font-size: 0.8rem;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .qa-answer {
+      padding: 1rem 1.2rem;
+      font-size: 0.88rem; color: var(--muted); line-height: 1.7;
+    }
+    .qa-answer code {
+      font-family: 'Space Mono', monospace;
+      background: rgba(0,245,160,0.08);
+      color: var(--accent); padding: 1px 6px; border-radius: 3px;
+      font-size: 0.82rem;
+    }
+
+    /* CONTACT */
+    .contact-wrap {
+      max-width: 600px; margin: 0 auto; text-align: center;
+    }
+    .contact-wrap p { color: var(--muted); font-size: 1.05rem; line-height: 1.8; margin-bottom: 2.5rem; }
+    .contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+    .contact-link {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 12px 24px; border-radius: 8px;
+      text-decoration: none; color: var(--text);
+      font-weight: 600; font-size: 0.9rem;
+      transition: all 0.3s;
+    }
+    .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 6%;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    footer p { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--muted); }
+    footer span { color: var(--accent); }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .hero-photo { display: none; }
+      .about-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#hero" class="nav-logo">AK<span>.dev</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#interview">Interview Prep</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-tag">Available for opportunities</div>
+      <h1 class="hero-name">
+        Aniket<br/><span class="highlight">Kumar</span>
+      </h1>
+      <p class="hero-role" id="typed-text">Frontend Developer<span class="typed-cursor">|</span></p>
+      <p class="hero-desc">
+        Final year <strong>B.Tech IT student</strong> from AKTU, passionate about building
+        beautiful, performant web experiences. I turn ideas into pixel-perfect interfaces
+        using <strong>HTML, CSS, JavaScript & React</strong>.
+      </p>
+      <div class="hero-btns">
+        <a href="#projects" class="btn-glow">View My Work</a>
+        <a href="#contact" class="btn-ghost">Contact Me</a>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <div class="photo-frame">
+        <img src="per.png.jpeg" alt="Aniket Kumar" style="width:100%;height:100%;object-fit:cover">
+        <div class="photo-initials">AK</div>
+        <div class="photo-replace-hint">Replace with your photo</div>
+      </div>
+      <div class="status-dot">
+        <div class="dot"></div> Open to work
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-grid">
+      <div class="about-text">
+        <div class="section-label">// about me</div>
+        <h2 class="section-title">Who I Am</h2>
+        <p>Hey! I'm <strong>Aniket Kumar</strong>, a frontend developer and final-year B.Tech student in Information Technology from <strong>Abdul Kalam Technical University</strong>, based in <strong>Arrah, Bihar</strong>.</p>
+        <p>I love crafting <strong>clean, responsive, and interactive</strong> web interfaces. My journey started with curiosity about how websites work, and it turned into a full-on passion for frontend development.</p>
+        <p>When I'm not coding, I'm learning new technologies, building projects, and preparing to make my mark in the tech industry.</p>
+        <div class="info-chips">
+          
+          <div class="chip"><span>🎓</span> B.Tech IT — AKTU (Lucknow)</div>
+          <div class="chip"><span>💼</span> Fresher / Entry Level</div>
+          <div class="chip"><span>🌐</span> Frontend Dev</div>
+        </div>
+      </div>
+      <div class="about-stats">
+        <div class="stat-card">
+          <div class="stat-num">4+</div>
+          <div class="stat-label">Skills Mastered</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">2+</div>
+          <div class="stat-label">Projects Built</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">4</div>
+          <div class="stat-label">Years of Study</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Will to Learn</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="section-label">// education</div>
+    <h2 class="section-title">My Education</h2>
+    <div class="edu-card">
+      <div class="edu-badge">Current</div>
+      <div class="edu-degree">B.Tech — Information Technology</div>
+      <div class="edu-school">Dr. A.P.J. Abdul Kalam Technical University (AKTU)</div>
+      <p style="color:var(--muted);font-size:0.9rem;margin-top:0.5rem;line-height:1.7">
+        Studying core subjects including Data Structures, Web Technologies, Database Management,
+        Operating Systems, and Software Engineering. Actively building projects to apply theoretical knowledge.
+      </p>
+      <div class="edu-meta">
+        <span>📅 2022 — 2026</span>
+        <span>📍 Uttar Pradesh, India</span>
+        <span>🎓 Final Year</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section-label">// skills</div>
+    <h2 class="section-title">What I Build With</h2>
+    <div class="skills-grid">
+      <div class="skill-card" data-level="90">
+        <div class="skill-icon">🌐</div>
+        <div class="skill-name">HTML5</div>
+        <div class="skill-desc">Semantic markup, accessibility, SEO-friendly structure, forms, and modern HTML APIs.</div>
+        <div class="skill-bar-bg"><div class="skill-bar"></div></div>
+        <div class="skill-level">Expert — 90%</div>
+      </div>
+      <div class="skill-card" data-level="85">
+        <div class="skill-icon">🎨</div>
+        <div class="skill-name">CSS3</div>
+        <div class="skill-desc">Flexbox, Grid, animations, transitions, responsive design, and modern CSS features.</div>
+        <div class="skill-bar-bg"><div class="skill-bar"></div></div>
+        <div class="skill-level">Advanced — 85%</div>
+      </div>
+      <div class="skill-card" data-level="75">
+        <div class="skill-icon">⚡</div>
+        <div class="skill-name">JavaScript</div>
+        <div class="skill-desc">DOM manipulation, ES6+, async/await, fetch API, localStorage, and event handling.</div>
+        <div class="skill-bar-bg"><div class="skill-bar"></div></div>
+        <div class="skill-level">Intermediate — 75%</div>
+      </div>
+      <div class="skill-card" data-level="65">
+        <div class="skill-icon">⚛️</div>
+        <div class="skill-name">React</div>
+        <div class="skill-desc">Components, props, state, hooks (useState, useEffect), and building SPAs.</div>
+        <div class="skill-bar-bg"><div class="skill-bar"></div></div>
+        <div class="skill-level">Learning — 65%</div>
+      </div>
+      <div class="skill-card" data-level="70">
+        <div class="skill-icon">🐙</div>
+        <div class="skill-name">Git & GitHub</div>
+        <div class="skill-desc">Version control, branching, commits, pull requests, and GitHub Pages deployment.</div>
+        <div class="skill-bar-bg"><div class="skill-bar"></div></div>
+        <div class="skill-level">Intermediate — 70%</div>
+      </div>
+      <div class="skill-card" data-level="80">
+        <div class="skill-icon">📱</div>
+        <div class="skill-name">Responsive Design</div>
+        <div class="skill-desc">Mobile-first approach, media queries, fluid layouts that look great on all devices.</div>
+        <div class="skill-bar-bg"><div class="skill-bar"></div></div>
+        <div class="skill-level">Advanced — 80%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-label">// projects</div>
+    <h2 class="section-title">What I've Built</h2>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-thumb" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">🛒</div>
+        <div class="project-info">
+          <div class="project-tags">
+            <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span>
+          </div>
+          <div class="project-name">MART — General Store</div>
+          <div class="project-desc">A fully functional multi-page e-commerce frontend with product filtering, cart system, coupon codes, and responsive design.</div>
+          <a href="https://aniketkumar05123-cpu.github.io/mart" target="_blank" class="project-link">View Live →</a>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-thumb" style="background:linear-gradient(135deg,#0f2027,#203a43)">🌐</div>
+        <div class="project-info">
+          <div class="project-tags">
+            <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span>
+          </div>
+          <div class="project-name">Portfolio Website</div>
+          <div class="project-desc">This very portfolio — designed with a dark terminal aesthetic, custom cursor, animated skill bars, and interview prep section.</div>
+          <a href="#" class="project-link">You're here →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERVIEW PREP -->
+  <section id="interview">
+    <div class="section-label">// interview prep</div>
+    <h2 class="section-title">Top Interview Questions</h2>
+    <p style="color:var(--muted);margin-bottom:2.5rem;max-width:600px;line-height:1.8">
+      These are the most common questions interviewers ask frontend developers. Study these well — knowing them confidently will set you apart.
+    </p>
+    <div class="interview-grid">
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is the difference between id and class in HTML?</div>
+        <div class="qa-answer"><strong style="color:var(--text)">id</strong> is unique — only one element per page can have a specific id. <strong style="color:var(--text)">class</strong> can be shared across many elements. Use <code>#id</code> in CSS for ids and <code>.class</code> for classes. IDs have higher specificity than classes.</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is the CSS Box Model?</div>
+        <div class="qa-answer">Every HTML element is a box made of: <code>content</code> → <code>padding</code> → <code>border</code> → <code>margin</code>. Understanding this is key to layouts. With <code>box-sizing: border-box</code>, padding and border are included inside the width.</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is the difference between var, let, and const?</div>
+        <div class="qa-answer"><code>var</code> is function-scoped and hoisted. <code>let</code> is block-scoped and can be reassigned. <code>const</code> is block-scoped and cannot be reassigned. Always prefer <code>const</code>, use <code>let</code> when you need to reassign, avoid <code>var</code>.</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is Flexbox and when do you use it?</div>
+        <div class="qa-answer">Flexbox is a CSS layout model for arranging items in a row or column. Use it for navigation bars, centering elements, or distributing space. Key properties: <code>display:flex</code>, <code>justify-content</code>, <code>align-items</code>, <code>flex-wrap</code>.</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is the DOM?</div>
+        <div class="qa-answer">DOM (Document Object Model) is the browser's tree representation of your HTML. JavaScript can read and change it using methods like <code>getElementById</code>, <code>querySelector</code>, <code>addEventListener</code>, etc. It's the bridge between HTML and JS.</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What are React Hooks?</div>
+        <div class="qa-answer">Hooks let you use state and other React features in functional components. <code>useState</code> manages state, <code>useEffect</code> handles side effects (like API calls), <code>useRef</code> accesses DOM elements. They replaced the need for class components.</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is event bubbling in JavaScript?</div>
+        <div class="qa-answer">When an event fires on an element, it bubbles up through its parents. So clicking a button also triggers click events on its parent div, body, etc. Use <code>event.stopPropagation()</code> to stop bubbling when needed.</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is the difference between == and ===?</div>
+        <div class="qa-answer"><code>==</code> checks value only with type coercion (so <code>"5" == 5</code> is true). <code>===</code> checks both value and type (so <code>"5" === 5</code> is false). Always use <code>===</code> in your code to avoid unexpected bugs.</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is responsive design?</div>
+        <div class="qa-answer">Responsive design means your website looks good on all screen sizes — mobile, tablet, and desktop. You achieve this using CSS media queries, flexible units like <code>%</code>, <code>vw</code>, <code>rem</code>, Flexbox, and Grid layouts.</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is localStorage vs sessionStorage?</div>
+        <div class="qa-answer"><code>localStorage</code> persists data even after the browser is closed. <code>sessionStorage</code> clears when the tab is closed. Both store key-value strings. Great for saving cart data, user preferences, or tokens on the frontend.</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is the difference between null and undefined?</div>
+        <div class="qa-answer"><code>undefined</code> means a variable has been declared but not given a value. <code>null</code> is an intentional empty value assigned by you. Both are falsy. <code>typeof null</code> returns <code>"object"</code> — a famous JS quirk!</div>
+      </div>
+
+      <div class="qa-card">
+        <div class="qa-question"><span class="qa-q-icon">Q.</span> What is Git and why is it important?</div>
+        <div class="qa-answer">Git is a version control system that tracks changes in your code. It lets you go back to previous versions, collaborate with others, and manage features using branches. GitHub hosts your Git repositories online and is essential for any developer's portfolio.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-wrap">
+      <div class="section-label" style="text-align:center">// contact</div>
+      <h2 class="section-title" style="display:block;text-align:center">Let's Connect</h2>
+      <p>I'm actively looking for frontend developer roles and internships. If you're a recruiter or just want to chat about web development, feel free to reach out!</p>
+      <div class="contact-links">
+        <a href="mailto:aniketkumar05123@gmail.com" class="contact-link">📧 Email Me</a>
+        <a href="https://github.com/aniketkumar05123" target="_blank" class="contact-link">🐙 GitHub</a>
+        <a href="https://linkedin.com/in/aniketkumar" target="_blank" class="contact-link">💼 LinkedIn</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Built with <span>♥</span> by Aniket Kumar — 2025</p>
+    <p>HTML · CSS · <span>JavaScript</span></p>
+  </footer>
+
+  <script>
+    // CURSOR
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX - 6 + 'px';
+      cursor.style.top = e.clientY - 6 + 'px';
+      ring.style.left = e.clientX - 18 + 'px';
+      ring.style.top = e.clientY - 18 + 'px';
+    });
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(2.5)');
+      el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+    });
+
+    // TYPED TEXT
+    const roles = ['Frontend Developer', 'HTML/CSS Enthusiast', 'React Learner', 'UI Builder', 'Open to Work'];
+    let ri = 0, ci = 0, deleting = false;
+    const el = document.getElementById('typed-text');
+    function type() {
+      const current = roles[ri];
+      const cursor = '<span class="typed-cursor">|</span>';
+      if (!deleting) {
+        el.innerHTML = current.slice(0, ++ci) + cursor;
+        if (ci === current.length) { deleting = true; setTimeout(type, 1800); return; }
+      } else {
+        el.innerHTML = current.slice(0, --ci) + cursor;
+        if (ci === 0) { deleting = false; ri = (ri + 1) % roles.length; }
+      }
+      setTimeout(type, deleting ? 50 : 90);
+    }
+    type();
+
+    // SKILL BARS ANIMATION (IntersectionObserver)
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const level = entry.target.dataset.level;
+          entry.target.querySelector('.skill-bar').style.width = level + '%';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.skill-card').forEach(card => observer.observe(card));
+
+    // SCROLL FADE-IN
+    const fadeObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.style.animation = 'fadeUp 0.7s ease both';
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.skill-card, .project-card, .qa-card, .stat-card, .edu-card').forEach(el => {
+      el.style.opacity = '0';
+      fadeObserver.observe(el);
+    });
+  </script>
+</body>
+</html>
